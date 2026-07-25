@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      # Third-party actions pinned by commit SHA, not a mutable tag: a tag
+      # can be force-moved (by the upstream maintainer or an attacker who
+      # compromises their account) to point at different code with no
+      # review on this side. Version in the trailing comment for humans;
+      # bump the SHA (and comment) deliberately, not automatically.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@caf0cab7a618c569241d31dcd442f54681755d39 # v3.2.4
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      # No ANTHROPIC_API_KEY: the suite uses ScriptedChatModel fakes and
+      # never calls a real model, so CI never touches the API budget.
+      - name: Run tests
+        run: uv run pytest -v
