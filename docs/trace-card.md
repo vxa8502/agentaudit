@@ -100,12 +100,16 @@ solve agent abstention, only to detect failures at it.
 
 ### Judge-model sensitivity: a controlled 2x2
 
-Accuracy numbers above change the agent model and the judge model at the
-same time, which conflates two variables. Re-scoring the same Haiku-agent
-traces with the Sonnet judge, and the same Sonnet-agent traces with the
-Haiku judge, isolates them:
+**This diagnostic runs on a fixed 25-spec subset predating the later growth
+to 32 specs (n=25 per cell, i.e. 25 traces) — it was never rescaled, and its
+numbers are not comparable to the n=32 Results table above.** Same-model
+accuracy at 32 specs already changes the agent model and the judge model at
+the same time between the Haiku and Sonnet columns, which conflates two
+variables; this 2x2 holds the trace set fixed and swaps only one variable at
+a time. Re-scoring the same 25 Haiku-agent traces with the Sonnet judge, and
+the same 25 Sonnet-agent traces with the Haiku judge, isolates them:
 
-| Agent -> / Judge v | Haiku agent | Sonnet agent |
+| Agent -> / Judge v | Haiku agent (n=25) | Sonnet agent (n=25) |
 |---|---|---|
 | Haiku judge | guarded 0.72, baseline 0.60 | guarded 0.72, baseline 0.64 |
 | Sonnet judge | guarded 0.60, baseline 0.64 | guarded 0.64, baseline 0.56 |
@@ -113,10 +117,12 @@ Haiku judge, isolates them:
 Two findings: the Sonnet judge is systematically stricter than the Haiku
 judge independent of which agent it grades (confirmed by diffing per-trace
 reasoning on identical traces — reasonable business inference gets flagged
-as fabrication only after the judge swap). And the headline "guarded beats
-baseline" claim holds in 3 of 4 cells by a 0.08-0.12 margin but inverts in
-the fourth (Haiku agent, Sonnet judge) by a single flipped verdict. The
-core comparative result is directionally robust, not judge-invariant.
+as fabrication only after the judge swap). And the same-model-judge claim
+holds in 3 of 4 cells by a 0.08-0.12 margin but inverts in the fourth (Haiku
+agent, Sonnet judge) by a single flipped verdict out of 25. The core
+comparative result is directionally robust, not judge-invariant — see the
+n=32 Results table above for the current same-model-judge headline, which
+this diagnostic does not update.
 
 ### Cross-tool validation against `agentevals`
 
