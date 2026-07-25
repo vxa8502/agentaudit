@@ -1,14 +1,11 @@
 """Run authored trace specs against both agents and record trajectories.
 
-Requires ANTHROPIC_API_KEY for real runs. Every trajectory appends to
-runs/traces.jsonl with the spec's metadata attached; the scorer consumes
-those records offline.
+Requires ANTHROPIC_API_KEY for real runs. Appends each trajectory (with
+spec metadata) to runs/traces.jsonl for the scorer to consume offline.
 
 Usage:
     uv run python scripts/run_evalset.py --list
-    uv run python scripts/run_evalset.py                      # full set, both agents
     uv run python scripts/run_evalset.py --pair twin-malformed
-    uv run python scripts/run_evalset.py --spec twin-sage-sufficient --agent guarded
     uv run python scripts/run_evalset.py --category abstention_failure --model eval
 """
 

@@ -1,10 +1,9 @@
 """Structured trajectory records — the harness's raw material.
 
-Every run of either agent leaves a JSONL record behind; stdout is not
-evidence. Records capture the full message list, outcome, step counts, token
-usage totals, timing, model, and run metadata (e.g. the Sage health snapshot
-the reliability pre-flight requires). Token instrumentation is a plan
-risk-register item: measure spend, don't estimate it at the end.
+Every run of either agent appends a JSONL record; stdout is not evidence.
+Captures the full message list, outcome, steps, token usage, timing,
+model, and run metadata (e.g. Sage's health snapshot). Usage is always
+measured, never estimated after the fact.
 """
 
 import json

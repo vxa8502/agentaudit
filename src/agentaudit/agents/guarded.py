@@ -1,24 +1,20 @@
 """Guarded StateGraph agent — the system under audit.
 
-An explicit StateGraph over typed state (not the prebuilt helper), because the
-whole point is an inspectable trace: agent node → conditional router → tool
-node → back to agent, with a hard MAX_STEPS edge to END and a first-class
-abstention exit. The guard rails live at the graph's edges, not buried in a
-prompt — which is the argument for why the graph earns its complexity over a
-plain ReAct loop.
+Explicit StateGraph (not the prebuilt helper) so the trace stays
+inspectable: agent -> router -> tools -> agent, with a MAX_STEPS edge to
+END and a first-class abstention exit. Guard rails live at the graph's
+edges, not a prompt.
 
-Abstention is modeled as a dedicated tool: calling it routes straight to a
-terminal node instead of the tool executor, so every abstention is a visible,
-structured event in the trace (name + reason) that the eval harness can score.
+Abstention is a dedicated tool: calling it routes straight to a terminal
+node (not the tool executor), so every abstention is a visible, structured
+trace event the harness can score.
 
-Two termination guards coexist: our MAX_STEPS edge (routes to a terminal node,
-stamps an outcome) and LangGraph's recursion_limit (raises, bypassing the
-finalize nodes). The compile step derives the recursion limit from max_steps
-so ours always fires first — never rely on GraphRecursionError for a trace.
-
-Note the cap's precise semantics: `steps` counts model invocations, and the
-router checks it *after* the agent node runs — so the cap prevents further
-tool execution, not the model call that just produced the capped tool calls.
+Two termination guards coexist: our MAX_STEPS edge and LangGraph's
+recursion_limit. The compile step derives the latter from max_steps so
+ours always fires first — never rely on GraphRecursionError for a trace.
+`steps` counts model invocations, checked after the agent node runs, so
+the cap gates further tool execution, not the call that produced the
+capped tool calls.
 """
 
 from typing import Annotated, Literal

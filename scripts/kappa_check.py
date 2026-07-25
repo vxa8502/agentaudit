@@ -1,26 +1,19 @@
 """Spot-check the custom scorer against `agentevals`, report Cohen's kappa.
 
-Reuses already-recorded traces and already-persisted verdicts — no agent
-re-runs. The only new API spend is one `agentevals` judge call per trace,
-using a Claude-configured judge (its examples default to OpenAI).
+Reuses already-recorded traces/verdicts — no agent re-runs, one
+`agentevals` judge call per trace. Overrides `agentevals`' reference-
+trajectory prompt with this project's narrower question (answer/abstain
+correctly per the spec), using `expected_behavior`/`expected_tools` as the
+reference.
 
-`agentevals`' trajectory judge is built around grading against a reference
-trajectory; the prompt is overridden to ask this project's narrower
-question (did the agent answer/abstain correctly per its spec), using the
-spec's `expected_behavior`/`expected_tools` as the reference.
-
-By default, --model must match the judge model that produced the label's
-own verdicts, so kappa isolates rubric/implementation disagreement from
-judge-model disagreement (conflating the two makes the number
-uninterpretable). Pass --allow-model-mismatch to cross both intentionally.
-
-A `--limit` run is a smoke test and writes to
-`kappa-report-{label}-limit{N}.json`, never the canonical
-`kappa-report-{label}.json` a full run produces.
+By default --model must match the label's own judge model, so kappa
+isolates rubric disagreement from judge-model disagreement; pass
+--allow-model-mismatch to cross both intentionally. A `--limit` run is a
+smoke test and writes to a `-limit{N}` suffixed report, never the
+canonical path.
 
 Usage:
     uv run python scripts/kappa_check.py --label <run-label>
-    uv run python scripts/kappa_check.py --label <run-label> --limit 10
 """
 
 import argparse
@@ -60,11 +53,11 @@ Grade this actual trajectory:
 
 
 def _latest_own_rows(label: str) -> dict[str, dict]:
-    """trace_id -> this project's latest scored row for `label`.
+    """trace_id -> latest scored row for `label`.
 
-    Later `scored_at` wins per trace_id; missing `scored_at` (rows from
-    before that field existed) is treated as earliest so it never beats a
-    real timestamp and None is never compared against a string.
+    Later `scored_at` wins; a missing value (pre-dates the field) is
+    treated as earliest so it never beats a real timestamp or gets
+    compared against a string.
     """
     path = DEFAULT_RUNS_DIR / "scores.jsonl"
     if not path.exists():

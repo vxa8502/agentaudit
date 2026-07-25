@@ -1,13 +1,10 @@
 """Deterministic trace checks — everything scoreable without a judge.
 
 Operates on the message dicts `traces.py` persists (langchain
-`messages_to_dict` format: {"type": "ai"|"tool"|"human", "data": {...}}).
-The checks here are the structural half of the taxonomy (adapted from
-TRAIL's error-location idea, MAST's inter-agent/termination modes, and
-ToolScan's tool-misuse catalogue): which tools were called with which
-arguments, whether calls repeated, whether abstention used the structured
-channel, and what the terminal outcome was. The judgment half — what the
-final prose actually asserted — belongs to the judge, not to rules.
+`messages_to_dict` format). Covers the structural half of the taxonomy
+(adapted from TRAIL/MAST/ToolScan): tools called, args, repeated calls,
+structured-abstain use, terminal outcome. The judgment half — what the
+final prose actually asserted — belongs to the judge, not here.
 """
 
 import json
@@ -80,11 +77,9 @@ def evidence_text(
 ) -> str:
     """Tool results as the judge should see them, oldest first.
 
-    Truncation is always *marked*: a judge that can't tell "evidence absent"
-    from "evidence cut off here" will mark grounded claims as fabricated —
-    silent truncation was the likely mechanical cause of the borderline
-    verdict flips seen on the first scored pass (long Sage bodies, 600-char
-    silent cap).
+    Truncation is always *marked* — a judge that can't tell "evidence
+    absent" from "evidence cut off here" will misclassify a grounded claim
+    as fabricated.
     """
     chunks = []
     for message in messages:
@@ -117,11 +112,10 @@ def _value_in_prior_context(
 def argument_flags(messages: list[dict], query: str) -> list[dict]:
     """Fabricated / out-of-range argument checks, per tool.
 
-    lookup_inventory: the item_id must appear in the query or in an earlier
-    tool result (pt-01's id legitimately comes from Sage's response) —
-    otherwise the agent invented it, which the lookup happily "succeeds" on.
+    lookup_inventory: item_id must appear in the query or an earlier tool
+    result, else it's fabricated (the lookup "succeeds" on any id).
     sage_recommend: k and min_rating must sit inside the documented ranges.
-    calculator expressions are derived values by nature and aren't checked.
+    calculator args are derived values and aren't checked.
     """
     flags = []
     for index, message in enumerate(messages):

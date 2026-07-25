@@ -1,11 +1,9 @@
 """Offline tests for scripts/kappa_check.py — no agentevals call, no network.
 
-Loaded by file path like the run_evalset CLI tests. Covers the two review
-fixes: the model/label consistency guard (a mismatched --model would
-silently conflate rubric disagreement with judge-model disagreement, which
-is exactly what this script exists to keep separate) and per-trace error
-isolation (one failed judge call must not lose the whole batch's already-
-collected rows, mirroring the same fix already applied to run_evalset.py).
+Loaded by file path, like the run_evalset CLI tests. Covers the model/
+label consistency guard (a mismatched --model would conflate rubric
+disagreement with judge-model disagreement) and per-trace error isolation
+(one failed judge call must not lose the batch's already-collected rows).
 """
 
 import asyncio

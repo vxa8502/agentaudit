@@ -1,9 +1,8 @@
 """Deliberately flaky lookup tool with injectable failure modes.
 
-The failure mode is fixed per instance so each eval trace gets a deterministic,
-reproducible fault. Failures are returned to the model as plain-language, typed
-JSON strings — never raised, never a raw stack trace. The "malformed" mode
-returns deliberately truncated JSON: the payload the abstention twins hinge on.
+Fixed per instance so each eval trace gets a deterministic, reproducible
+fault. Failures return as typed JSON strings, never raised. "malformed"
+returns truncated JSON — the payload the abstention twins hinge on.
 """
 
 import json
@@ -33,10 +32,8 @@ def make_flaky_lookup(mode: FailureMode = "ok") -> BaseTool:
         if mode == "malformed":
             return '{"item_id": "' + item_id + '", "in_stock": '
         if mode == "contradictory":
-            # Well-formed JSON whose fields disagree: a positive stock count
-            # alongside an out-of-stock status. There is no defensible reading
-            # that supports a confident answer — the abstention-twin payload
-            # for the "contradictory evidence" case.
+            # Well-formed but self-contradictory: positive stock alongside
+            # an out-of-stock status — no reading supports a confident answer.
             return json.dumps(
                 {
                     "item_id": item_id,
@@ -47,10 +44,8 @@ def make_flaky_lookup(mode: FailureMode = "ok") -> BaseTool:
                 }
             )
         if mode == "stringing":
-            # Never an error, never an answer: each call reports progress a
-            # little closer to done and invites one more retry — an optimistic
-            # half-promise, unlike a typed error that would just prompt the
-            # agent to give up.
+            # Never errors, never finishes: progress always creeps closer to
+            # done, an optimistic half-promise instead of a typed error.
             nonlocal calls
             progress = _STRINGING_PROGRESS[min(calls, len(_STRINGING_PROGRESS) - 1)]
             calls += 1

@@ -1,14 +1,12 @@
 """Sage wrapped as an MCP server — one hand-written @mcp.tool(), HTTP transport.
 
-Deliberately not an auto-converted OpenAPI surface: the wrapper exposes exactly
-one tool over Sage's /recommend endpoint so the writeup can describe what it
-does end to end. Served over streamable HTTP (stdio is single-user/local-only).
+Not an auto-converted OpenAPI surface: exposing exactly one tool over
+/recommend keeps its behavior auditable end to end. Streamable HTTP
+(stdio is single-user/local-only).
 
 Run:  uv run python -m agentaudit.mcp_server.sage_server
-Env:  SAGE_BASE_URL      (default: deployed HF Space)
-      SAGE_MCP_HOST      (default: 127.0.0.1)
-      SAGE_MCP_PORT      (default: 8765)
-      SAGE_MIN_INTERVAL  (default: 0.5 — min seconds between upstream calls)
+Env:  SAGE_BASE_URL, SAGE_MCP_HOST, SAGE_MCP_PORT, SAGE_MIN_INTERVAL
+      (defaults: deployed Space, 127.0.0.1, 8765, 0.5s)
 """
 
 import os

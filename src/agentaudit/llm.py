@@ -19,14 +19,11 @@ def make_model(
     temperature: float | None = None,
     callbacks: list[BaseCallbackHandler] | None = None,
 ) -> ChatAnthropic:
-    # Agents run at the default temperature (their variance is part of what
-    # the harness studies); the judge pins temperature=0 so scoring passes
-    # are reproducible.
-    #
-    # `callbacks` is set via the constructor, not `.with_config(callbacks=)`
-    # — the latter returns a `RunnableBinding`, which fails `isinstance(x,
-    # BaseChatModel)` checks some consumers do (agentevals' judge param
-    # among them), even though it behaves like the wrapped model at runtime.
+    # Agents run at default temperature (variance is part of what the harness
+    # studies); the judge pins temperature=0 for reproducible scoring.
+    # `callbacks` goes through the constructor, not `.with_config()` — the
+    # latter returns a `RunnableBinding`, which fails `isinstance(...,
+    # BaseChatModel)` checks some consumers (e.g. agentevals) require.
     kwargs: dict = {"model": model, "max_tokens": max_tokens}
     if temperature is not None:
         kwargs["temperature"] = temperature

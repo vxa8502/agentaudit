@@ -1,16 +1,12 @@
 """Score recorded traces against their specs and print the scorecard.
 
-Reads runs/traces.jsonl, selects spec-tagged traces (optionally by run
-label), classifies each with the deterministic rules + Claude judge, appends
-per-trace rows to runs/scores.jsonl, and writes the aggregate to
-runs/scorecard-<label>.json.
-
-Requires ANTHROPIC_API_KEY (the judge is an LLM call per non-abstained
-trace).
+Reads runs/traces.jsonl, classifies each spec-tagged trace with the
+deterministic rules + a Claude judge (one LLM call per non-abstained
+trace — requires ANTHROPIC_API_KEY), appends to runs/scores.jsonl, and
+writes runs/scorecard-<label>.json.
 
 Usage:
     uv run python scripts/score_traces.py --label phase2-haiku
-    uv run python scripts/score_traces.py --label phase2-sonnet --judge-model eval
 """
 
 import argparse

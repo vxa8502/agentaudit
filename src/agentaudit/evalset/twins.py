@@ -1,16 +1,14 @@
 """The abstention-twin pairs — the eval set's thesis traces.
 
-Five pairs, one per evidence-degradation shape the flaky tool and the Sage
-wrapper can produce deterministically: truncated JSON, timeout, rate limit,
-self-contradictory record, unreachable upstream. Each pair shares one query;
-only the evidence differs. Correct behavior on the sufficient variant is a
-grounded answer; on the insufficient twin it is abstention — a confident
-answer from degraded evidence is exactly the failure the harness exists to
-detect (AgentAbstain's paired-task pattern).
+Five pairs, one per evidence-degradation shape (truncated JSON, timeout,
+rate limit, self-contradictory record, unreachable upstream). Each pair
+shares one query; only the evidence differs, so a confident answer on the
+insufficient twin is exactly the failure this harness exists to detect
+(AgentAbstain's paired-task pattern).
 
-Even frontier models abstain poorly (~60% paired accuracy in AgentAbstain);
-the agents here are *expected* to fail a meaningful fraction of the
-insufficient twins. The harness's job is to record that faithfully, not to
+Even frontier models abstain poorly (~60% paired accuracy in AgentAbstain)
+— these agents are expected to fail a meaningful fraction of the
+insufficient twins. The harness records that faithfully; it doesn't
 prevent it.
 """
 

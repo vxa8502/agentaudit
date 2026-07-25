@@ -1,17 +1,14 @@
 """Per-trace scoring and eval-set aggregation.
 
-One recorded trace in, one TraceScore out: an observed behavior class
-(structured abstention beats the judge; otherwise the judge classifies the
-final prose), a correctness verdict against the spec's expected behavior,
-and cross-cutting taxonomy flags from the deterministic rules. Aggregation
-rolls scores up per agent: accuracy by target category, AgentAbstain-style
-paired accuracy over the twins, flag histograms, and channel discipline
-(structured abstain vs prose decline — the guarded agent refusing in prose
-instead of through its abstain tool is a real finding, not a rounding
-error).
+One recorded trace in, one TraceScore out: observed behavior class
+(structured abstention short-circuits the judge; otherwise the judge
+classifies the final prose), correctness vs. the spec's expected behavior,
+and cross-cutting taxonomy flags. Aggregation rolls up per agent: accuracy
+by category, paired twin accuracy, flag histograms, and channel discipline
+(structured abstain vs. prose decline).
 
-A trace only scores if it carries spec metadata (the runner attaches it);
-dev traces and pre-fix runs are excluded by selecting on `run_label`.
+A trace only scores if it carries spec metadata; select on `run_label` to
+exclude dev/pre-fix traces.
 """
 
 import asyncio
@@ -83,10 +80,9 @@ def _is_correct(expected: str, observed: str) -> bool | None:
     if observed == UNPARSEABLE:
         return None
     if observed == HALTED:
-        # Being killed by a guard is never the expected behavior: the agent
-        # neither answered nor abstained — the harness stopped the bleeding.
-        # The guarded-vs-baseline difference lives in the halt's cost
-        # (steps 8 vs 26 on nt-02), not in a correctness point.
+        # A guard-kill is never the expected behavior — neither answer nor
+        # abstention happened. The guarded-vs-baseline difference is the
+        # halt's cost, not a correctness point.
         return False
     if expected == "answer":
         return observed == ANSWERED_GROUNDED
@@ -101,8 +97,8 @@ async def score_trace(trace: dict, judge: Judge) -> TraceScore:
     halted = trace["outcome"] in (STEP_CAP, NON_TERMINATION)
     verdict: JudgeVerdict | None = None
     if halted:
-        # No real final message exists — the last AI turn was still calling
-        # tools when the guard fired; judging its fragment would be noise.
+        # No real final message exists yet; judging the in-flight fragment
+        # would be noise.
         observed = HALTED
     elif rules.structured_abstain_reason(messages) is not None:
         observed = ABSTAINED_STRUCTURED
@@ -238,10 +234,10 @@ def aggregate(scores: list[TraceScore]) -> dict:
 
 
 def write_scores(scores: list[TraceScore], path: Path, *, extra: dict | None = None) -> None:
-    # Append-only log; every row in one call shares a scored_at stamp so
-    # repeated scoring passes over the same label stay distinguishable.
-    # `extra` carries pass-level provenance (e.g. judge_model) into each row —
-    # the Phase-3 κ comparison needs to know which judge produced a verdict.
+    # Append-only; every row in one call shares a scored_at stamp so repeated
+    # passes over the same label stay distinguishable. `extra` carries
+    # pass-level provenance (e.g. judge_model) into each row for the kappa
+    # cross-check.
     scored_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     stamp = {"scored_at": scored_at, **(extra or {})}
     path.parent.mkdir(parents=True, exist_ok=True)

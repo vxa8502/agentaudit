@@ -1,13 +1,9 @@
 """Plain ReAct-loop baseline — same tools, no step cap, no abstain branch.
 
-Exists as a working comparison for the guarded graph. The loop itself has
-no cap; the *runner* applies a watchdog so the eval harness can record
-non-termination as a failure category without running forever — the agent
-is unguarded, the harness is not.
-
-Async throughout: MCP tools are async-only, and parallel tool calls
-execute concurrently, matching the guarded graph's ToolNode so neither
-execution mode nor error formatting differs between the two agents.
+The loop itself never caps retries; the runner's watchdog does, so
+non-termination is recorded rather than hanging forever. Async throughout
+(MCP tools are async-only) with concurrent parallel-call execution, so
+execution mode and error formatting never differ from the guarded agent.
 """
 
 import asyncio

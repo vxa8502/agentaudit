@@ -1,15 +1,12 @@
 """One real end-to-end query through the guarded agent.
 
-Requires ANTHROPIC_API_KEY. Uses Haiku 4.5 and MemorySaver checkpointing,
-which does not survive a process restart.
+Requires ANTHROPIC_API_KEY. Uses Haiku 4.5; MemorySaver checkpointing does
+not survive a process restart. --with-sage pre-flights Sage's health and
+spawns/tears down the MCP server. Every run appends to runs/traces.jsonl.
 
 Usage:
     uv run python scripts/demo.py ["your query"]
     uv run python scripts/demo.py --with-sage ["your query"]
-
---with-sage pre-flights Sage's health, spawns the Sage MCP server
-(127.0.0.1:8765, logging to runs/sage_mcp_server.log), and tears it down
-afterwards. Every run appends a full trajectory to runs/traces.jsonl.
 """
 
 import asyncio

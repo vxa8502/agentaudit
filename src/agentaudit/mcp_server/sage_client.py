@@ -1,14 +1,13 @@
 """HTTP client for Sage's /recommend and /health endpoints.
 
-Kept separate from the MCP server so the request/response shaping is unit
-testable without a network. All failures come back as plain-language, typed
-JSON strings for the model — never a raised exception or a raw stack trace.
-No client-side input validation on purpose: Sage's own 422s are exactly the
-malformed-argument evidence the eval harness wants to see in traces.
+Separate from the MCP server so request/response shaping is unit-testable
+without a network. Failures come back as typed JSON strings, never a
+raised exception. No client-side arg validation on purpose — Sage's own
+422s are the malformed-argument evidence the harness wants in traces.
 
-Known, accepted trust boundary: up to 200 chars of the upstream error body are
-reflected into model context (a prompt-injection surface inherent to tool use
-— and here, deliberately part of what the harness studies).
+Trust boundary, accepted: up to 200 chars of the upstream error body
+reflect into model context — a prompt-injection surface this harness
+deliberately studies.
 """
 
 import asyncio
@@ -25,10 +24,9 @@ _MAX_REFLECTED_CHARS = 200
 
 
 class MinIntervalLimiter:
-    """Client-side rate limiter: at most one request per `min_interval` seconds.
-
-    MCP does not define 429/Retry-After semantics as of 2026, so the wrapper
-    protects Sage's quota on its own side instead of trusting the protocol.
+    """Client-side rate limiter: at most one request per `min_interval` seconds
+    — MCP defines no 429/Retry-After semantics, so this protects Sage's quota
+    without relying on the protocol.
     """
 
     def __init__(self, min_interval: float):
@@ -71,11 +69,9 @@ async def fetch_recommendations(
     timeout: float = DEFAULT_TIMEOUT_S,
     client: httpx.AsyncClient | None = None,
 ) -> str:
-    """POST to Sage's /recommend and return the response for the model.
-
-    Returns the raw JSON body on success (it carries the HHEM confidence and
-    evidence fields the trace evaluator scores against). Non-200s, timeouts,
-    and connection failures become typed JSON error strings.
+    """POST to Sage's /recommend; return raw JSON on success (carries HHEM
+    confidence/evidence for the scorer) or a typed JSON error string on
+    timeout/non-200/connection failure.
     """
     body: dict = {"query": query, "k": k, "explain": explain}
     if min_rating is not None:
@@ -119,9 +115,9 @@ async def fetch_health(
 ) -> dict:
     """GET Sage's /health for pre-flight checks. Never raises.
 
-    Scored eval runs must record this in trace metadata and hard-fail on
-    degradation — the free-tier upstream suspends itself on inactivity, and a
-    degraded Sage would otherwise be scored as agent failures.
+    Scored runs must record this and hard-fail on degradation — the
+    free-tier upstream self-suspends on inactivity, which would otherwise
+    score as an agent failure.
     """
     owns_client = client is None
     if owns_client:

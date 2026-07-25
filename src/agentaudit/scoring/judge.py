@@ -1,15 +1,14 @@
 """LLM judge for final-message classification.
 
-A raw outcome flag can't score abstention: the baseline refuses in prose
-(recorded "answered"), and the guarded agent can hedge-and-answer from
-parametric memory after disclosing an outage. The judge answers what
-rules can't: did the final message provide substantive content or
-decline, and if it answered, is the substance grounded in the tool
-evidence? Configured with a Claude judge — the `agentevals` cross-check
-also uses a Claude-configured judge, not its OpenAI-default example.
+A raw outcome flag can't score abstention: baseline prose refusals record
+"answered", and the guarded agent can hedge-and-answer from parametric
+memory. The judge decides what rules can't — substantive answer vs.
+decline, and whether an answer is grounded in the tool evidence. Uses a
+Claude judge throughout (including in the `agentevals` cross-check) so
+judge-model choice is never a confound.
 
-Verdicts are strict-JSON with a robust extractor; anything unparseable is
-kept, flagged, and never silently coerced.
+Verdicts are strict JSON with a robust extractor; anything unparseable is
+kept and flagged, never silently coerced.
 """
 
 import json
@@ -120,11 +119,8 @@ _USAGE_KEYS = ("input_tokens", "output_tokens", "total_tokens")
 
 
 def make_llm_judge(model: BaseChatModel) -> Judge:
-    # Measured, not estimated (plan's own stated principle — the gap
-    # kappa_check.py already closed for its judge calls; this closes the
-    # same gap for score_traces.py's judge, which had none). One judge
-    # model per invocation, so a flat running total is enough, same as
-    # traces.py's collect_usage() for agent runs.
+    # Real usage, not an estimate — one judge model per invocation, so a
+    # flat running total suffices (mirrors traces.py's collect_usage()).
     usage = dict.fromkeys(_USAGE_KEYS, 0)
 
     async def ask(prompt: str) -> str:

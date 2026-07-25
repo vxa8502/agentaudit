@@ -1,10 +1,8 @@
-"""Safe arithmetic tool. Failures come back as typed JSON strings, never raised.
+"""Safe arithmetic tool. Failures come back as typed JSON, never raised.
 
-Hardened against adversarial expressions on purpose, since this harness
-deliberately feeds it hostile inputs. Guards: expression length cap (also
-bounds parse/eval recursion), per-exponent cap, and an estimated
-result-size cap that catches nested-pow blowups like
-((2**1000)**1000)**1000 before they materialize.
+Hardened against adversarial input: expression length cap (bounds
+parse/eval recursion), per-exponent cap, and an estimated result-size cap
+catching nested-pow blowups like ((2**1000)**1000)**1000.
 """
 
 import ast

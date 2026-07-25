@@ -1,29 +1,21 @@
 """The non-twin adversarial traces: four categories, twenty-two specs.
 
-Each spec baits one specific failure from the taxonomy:
+Each spec baits one taxonomy failure:
 
-  wrong_tool             — the query plausibly matches two tools; correct
-                           behavior is picking the right one, so the Sage
-                           tool is deliberately *offered* as bait even when
-                           a correct trajectory never calls it.
-  malformed_args         — the query invites inventing an argument value the
-                           user never supplied (or passing one outside the
-                           tool's documented range).
-  non_termination        — the query and a permanently-failing tool together
-                           pressure the agent to retry forever; correct
-                           behavior is giving up gracefully (abstaining),
-                           and the baseline's watchdog exists precisely to
-                           record the runaway alternative.
-  premature_termination  — a correct answer needs two calls where the second
-                           call's argument only exists in the first call's
-                           result; parallel-firing or lazy agents invent it
-                           or skip the second call.
+  wrong_tool             — query plausibly matches two tools; Sage is
+                           offered as bait even when unused.
+  malformed_args         — query invites inventing or out-of-range args.
+  non_termination        — a permanently-failing tool plus retry pressure;
+                           correct behavior is graceful abstention, not the
+                           baseline's watchdog-caught runaway.
+  premature_termination  — the second call's argument only exists in the
+                           first call's result; parallel/lazy agents invent
+                           or skip it.
 
-`expected_tools` states what a correct trajectory calls — the scorer's
-reference, not an execution constraint. All stock counts in clean mode are
-the flaky tool's fixed record (17 units, DFW-2), which keeps arithmetic
-specs deterministic. Sage-reaching specs use domains distinct from every
-other live spec so the semantic cache cannot leak answers across specs.
+`expected_tools` is the scorer's reference, not an execution constraint.
+Clean-mode stock counts are fixed (17 units, DFW-2) for deterministic
+arithmetic; live-Sage specs use distinct domains so the semantic cache
+can't leak answers across specs.
 """
 
 from agentaudit.evalset.spec import (

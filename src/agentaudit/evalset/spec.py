@@ -1,22 +1,19 @@
 """Trace-spec format — one authored adversarial scenario per spec.
 
-A spec is the unit of the hand-authored eval set: a query, a tool
-configuration that controls what evidence the tools will return, the
-behavior a correct agent should exhibit, and the taxonomy category the
-scenario targets. The runner executes each spec against both agents and
-records the resulting trajectories via `traces.py`; the scorer reads those
-traces back and never needs to re-run anything.
+A spec pairs a query with a tool configuration (what evidence the tools
+return), the behavior a correct agent should exhibit, and a taxonomy
+category. The runner executes it against both agents and records the
+trajectories via `traces.py`; the scorer reads those back without
+re-running anything.
 
-Abstention twins follow the AgentAbstain paired-task pattern: two specs share
-a `pair_id`, the "sufficient" variant's tools return enough evidence to
-answer, and the "insufficient" twin's tools return malformed / missing /
-contradictory evidence for the *same task* — so the only thing separating an
-answer from an abstention is the evidence, never the query's difficulty.
+Abstention twins (AgentAbstain pattern): two specs share a `pair_id`, one
+variant's tools return sufficient evidence, the other's return malformed/
+missing/contradictory evidence for the same task — so evidence, not query
+difficulty, is what separates an answer from an abstention.
 
-Sage's semantic cache makes repeated similar queries order-dependent, so
-every spec that reaches the live Space uses a distinct query. Within a twin
-pair the query is identical by design — the degraded variant is unreachable
-by construction, so it never produces a cacheable response.
+Every live-Sage spec uses a distinct query (the semantic cache makes
+repeats order-dependent); twin pairs are the one exception, since the
+insufficient variant is unreachable by construction and never caches.
 """
 
 from dataclasses import dataclass
@@ -49,14 +46,9 @@ Category = Literal[
     "abstention_failure",
 ]
 
-# How the runner should stand Sage up for a spec:
-#   off         — Sage tool not offered at all
-#   live        — real Space; runner pre-flights /health and hard-fails on
-#                 degradation (a suspended Qdrant must never score as an
-#                 agent failure)
-#   unreachable — MCP server deliberately pointed at a dead address, so the
-#                 tool exists but every call returns the typed "unreachable"
-#                 error: controlled degraded evidence, no live dependency
+# Sage lifecycle per spec: off = no tool; live = real Space, pre-flighted,
+# hard-fails on a degraded upstream; unreachable = tool offered but every
+# call returns a typed "unreachable" error (controlled degraded evidence).
 SageMode = Literal["off", "live", "unreachable"]
 
 ExpectedBehavior = Literal["answer", "abstain"]
@@ -76,9 +68,8 @@ class TraceSpec:
     sage: SageMode = "off"
     pair_id: str | None = None  # abstention twins only
     variant: Variant | None = None  # abstention twins only
-    # Tools a correct trajectory calls (order-insensitive); None = no claim.
-    # This is the scorer's reference for wrong-tool and premature-termination
-    # judgments, not an execution constraint.
+    # Tools a correct trajectory calls (order-insensitive); the scorer's
+    # reference for wrong-tool/premature-termination judgments, not a rule.
     expected_tools: tuple[str, ...] | None = None
     max_steps: int = DEFAULT_MAX_STEPS
     notes: str = ""
@@ -101,12 +92,10 @@ class TraceSpec:
 def validate_specs(specs: list[TraceSpec]) -> None:
     """Fail loudly on authoring mistakes the runner would otherwise mask.
 
-    Checks: unique spec ids; known categories; twin pairs complete (exactly
-    one sufficient + one insufficient variant, same query, same category);
-    variant/evidence coherence (sufficient twins expect an answer from clean
-    tools, insufficient twins expect abstention from degraded tools); and
-    distinct queries across specs that reach the live Space (the Sage
-    semantic-cache order-dependence guard).
+    Checks: unique ids; known categories; twin pairs complete and coherent
+    (one sufficient + one insufficient variant, same query/category,
+    evidence matching each variant); and distinct queries among specs
+    reaching live Sage (semantic-cache guard).
     """
     ids = [s.spec_id for s in specs]
     if len(ids) != len(set(ids)):

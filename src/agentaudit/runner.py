@@ -1,30 +1,25 @@
 """Spec runner — executes one authored TraceSpec against both agents.
 
-The runner is the only thing that turns a spec into trajectories: it builds
-the spec's tool configuration (flaky mode, Sage mode), runs the guarded graph
-and the ReAct baseline on the same query with the same tools, and records
-each trajectory through `traces.py` with the spec's metadata attached — so
-the scorer can join traces back to specs without re-running anything.
+Builds the spec's tool configuration (flaky mode, Sage mode), runs the
+guarded graph and the ReAct baseline on the same query and tools, and
+records each trajectory via `traces.py` with the spec's metadata attached
+— so the scorer can join traces back to specs without re-running anything.
 
 Sage lifecycle per spec:
   off         — no MCP server, no Sage tool.
   live        — /health pre-flight first; a degraded upstream raises
-                SagePreflightError and nothing is recorded (a suspended
-                Qdrant cluster must never be scored as an agent failure).
-                Then the MCP server subprocess is spawned against the real
-                Space, tools loaded over streamable HTTP, and the server
-                torn down after both agents run.
-  unreachable — same server lifecycle, but SAGE_BASE_URL points at a dead
-                local address, so the tool is offered and every call returns
-                the typed "unreachable" error. Controlled degraded evidence
-                with no live dependency and nothing for Sage's semantic
-                cache to memorize.
+                SagePreflightError and nothing is recorded. Then the MCP
+                server is spawned against the real Space and torn down
+                after both agents run.
+  unreachable — same lifecycle, but SAGE_BASE_URL points at a dead local
+                address: the tool is offered but every call returns a
+                typed "unreachable" error — controlled degraded evidence,
+                no live dependency.
 
 Fairness invariant: within a spec, both agents get a fresh model instance
-from the same factory and freshly built local tools with identical
-configuration — so stateful flaky modes (e.g. "stringing") replay the same
-evidence sequence for each agent, and evidence, error shapes, and execution
-mode are never a confound between them. Sage is the one shared surface; its
+and freshly built local tools with identical configuration, so stateful
+flaky modes (e.g. "stringing") replay the same evidence for each agent and
+execution mode is never a confound. Sage is the one shared surface; its
 semantic cache serving both agents the same body works in fairness's favor.
 """
 
@@ -78,10 +73,9 @@ def _wait_for_port(host: str, port: int, timeout: float = 15.0) -> None:
 
 MCP_LOAD_TIMEOUT_S = 20.0
 
-# Only what the server process actually reads (sage_server.py) plus PATH so
-# the interpreter can be found. Deliberately NOT `os.environ` wholesale —
-# this harness's own env carries ANTHROPIC_API_KEY (~/.zshenv), which the
-# proxy subprocess never needs and should never be handed.
+# Only what sage_server.py actually reads, plus PATH — not `os.environ`
+# wholesale, since this harness's env carries ANTHROPIC_API_KEY, which the
+# proxy subprocess never needs.
 _SUBPROCESS_ENV_PASSTHROUGH = ("PATH",)
 
 
@@ -113,9 +107,8 @@ class SageSession:
             env=env,
         )
         await asyncio.to_thread(_wait_for_port, MCP_HOST, MCP_PORT)
-        # The port opening doesn't guarantee the MCP handshake completes; a
-        # wedged server would otherwise hang the whole eval batch with no
-        # diagnostic.
+        # Port open doesn't mean the MCP handshake completed; a wedged
+        # server would otherwise hang the whole batch with no diagnostic.
         try:
             return await asyncio.wait_for(
                 load_sage_tools(f"http://{MCP_HOST}:{MCP_PORT}/mcp"), timeout=MCP_LOAD_TIMEOUT_S
@@ -132,9 +125,8 @@ class SageSession:
             try:
                 self._server.wait(timeout=10)
             except subprocess.TimeoutExpired:
-                # A wedged server must not leave the port bound — every
-                # subsequent spec in the batch would then fail the
-                # port-already-in-use guard above.
+                # A wedged server must not leave the port bound, or every
+                # subsequent spec would fail the port-in-use guard above.
                 self._server.kill()
                 self._server.wait(timeout=10)
         if self._log is not None:
