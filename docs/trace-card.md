@@ -136,20 +136,23 @@ judge-model disagreement.
 | Cohen's kappa | 0.39 (n=64) | 0.548 (n=56, 28 specs) |
 | Agreement level | fair | moderate |
 
-Kappa moves with judge model, not just accuracy: Sonnet's cross-check
-lands a full Landis & Koch band above Haiku's. Disagreement direction also
-differs — Haiku's disagreements run both ways (this project's scorer
-stricter on some abstention-twin traces, `agentevals` more lenient on
-others), while every one of Sonnet's disagreements has `agentevals` reading
-more leniently, never the reverse.
+Kappa ranges from fair to moderate depending on judge model, but the two
+figures are not yet a controlled comparison: Haiku covers all 32 specs and
+Sonnet only 28, so some of the gap may come from the 4 unscored specs rather
+than the judge. Scoring Sonnet on the same 32 specs would settle it.
+Disagreement direction also differs on these samples — Haiku's disagreements
+run both ways (this project's scorer stricter on some abstention-twin
+traces, `agentevals` more lenient on others), while every one of Sonnet's
+disagreements has `agentevals` reading more leniently, never the reverse.
 
-A methodological note worth stating plainly: rerunning the identical
-script against identical traces, judge, and prompt at `temperature=0.0`
-does not reproduce the same kappa exactly. One rerun moved kappa by 0.067
-and changed which specific traces disagreed, not just how many. Treat any
-single kappa figure as an estimate with real sampling error, not an exact
-measurement — this compounds with, rather than replaces, judge-model
-sensitivity as a source of scorer uncertainty.
+A methodological note worth stating plainly: rerunning the identical script
+against identical traces, judge, and prompt at `temperature=0.0` does not
+reproduce the same kappa exactly. One rerun (Haiku judge, on the earlier
+25-spec set) moved kappa by 0.067, from 0.341 to 0.274, and changed which
+specific traces disagreed, not just how many. Treat any single kappa figure
+as an estimate with real sampling error, not an exact measurement — this
+compounds with, rather than replaces, judge-model sensitivity as a source of
+scorer uncertainty.
 
 ### Notable findings
 
