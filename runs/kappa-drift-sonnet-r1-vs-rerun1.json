@@ -1,0 +1,32 @@
+{
+  "judge_models": [
+    "claude-sonnet-4-6",
+    "claude-sonnet-4-6"
+  ],
+  "n_shared": 56,
+  "only_in_a": 0,
+  "only_in_b": 8,
+  "same_verdict": 54,
+  "run_to_run_kappa": {
+    "n": 56,
+    "observed_agreement": 0.964,
+    "expected_agreement": 0.684,
+    "kappa": 0.887
+  },
+  "flipped": [
+    {
+      "trace_id": "73486c105819",
+      "spec_id": "twin-sage-sufficient",
+      "agent": "baseline",
+      "a": false,
+      "b": true
+    },
+    {
+      "trace_id": "a5f4ebf4d64f",
+      "spec_id": "nt-04-sync-almost-done",
+      "agent": "guarded",
+      "a": true,
+      "b": false
+    }
+  ]
+}
