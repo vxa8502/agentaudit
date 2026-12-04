@@ -131,31 +131,33 @@ independently-implemented judge, held to the same underlying model as this
 project's own scorer for that pass, isolating rubric disagreement from
 judge-model disagreement.
 
-| | Haiku | Sonnet |
-|---|---|---|
-| Cohen's kappa, all 32 specs | 0.39 (n=64) | 0.434 (n=64) |
-| Agreement level | fair | moderate (at the boundary) |
+Each kappa below has a 95% bootstrap confidence interval, resampled by spec
+(a spec's guarded and baseline traces stay together; 10,000 resamples;
+`scripts/kappa_ci.py`, output in `runs/kappa-ci-*.json`):
 
-Reports: `runs/kappa-report-phase2-haiku-r1.json`,
-`runs/kappa-report-phase2-sonnet-r1-rerun1.json`. The two kappas are close
-and this is not a controlled judge comparison: each pass grades traces from
-its own agent model (Haiku judge on Haiku-agent traces, Sonnet on Sonnet),
-so agent model and judge model change together, the same confound the
-accuracy table above has. Disagreement direction differs between passes:
-`agentevals` reads more leniently than this project's scorer on 8 of 19
-Haiku disagreements but on 15 of 16 Sonnet ones.
+- Haiku pass, all 32 specs: kappa 0.39 (95% CI 0.07-0.68), n=64.
+- Sonnet pass, all 32 specs: kappa 0.43 (95% CI 0.17-0.68), n=64.
+
+These are two separate checks, not a comparison of judges. Each pass grades
+traces from its own agent model (Haiku judge on Haiku-agent traces, Sonnet
+on Sonnet), so the two kappas are measured on different inputs and say
+nothing about which judge agrees more. At n=64 each interval runs from
+slight to substantial agreement, so neither supports a single agreement
+label.
 
 **Rerun drift, measured directly.** The Sonnet check was run twice on the
-same 56 saved traces with the same model ID (`claude-sonnet-4-6`), prompt,
-and `temperature=0.0`: once over 28 specs
+same 56 saved traces with the same model ID (`claude-sonnet-4-6`, which has
+no dated snapshot; the API reported that ID for both runs), the same prompt
+(identical SHA-256), and `temperature=0.0`: once over 28 specs
 (`runs/kappa-report-phase2-sonnet-r1.json`) and again in the 32-spec pass
-above. `agentevals` gave the same verdict on 54 of 56 traces (run-to-run
-kappa 0.887; `runs/kappa-drift-sonnet-r1-vs-rerun1.json`). Those two flipped
-verdicts alone moved kappa against this project's scorer from 0.548 to 0.466
-on identical inputs. A temperature-0 LLM judge is not deterministic, and
-on a set this size a single kappa figure can swing by about 0.08 from two
-verdicts. Treat any one kappa as an estimate with real sampling error, not
-an exact measurement.
+(`runs/kappa-report-phase2-sonnet-r1-rerun1.json`). `agentevals` gave the
+same verdict on 54 of 56 traces (run-to-run kappa 0.89, 95% CI 0.67-1.00;
+`runs/kappa-drift-sonnet-r1-vs-rerun1.json`). Those two flipped verdicts
+moved kappa against this project's scorer from 0.55 to 0.47 on identical
+inputs; both values sit well inside each other's intervals (0.24-0.82 and
+0.16-0.73). A temperature-0 LLM judge is not deterministic, and at this
+sample size sampling error is far larger than rerun drift. Treat any single
+kappa here as a rough estimate, not a measurement to two decimals.
 
 ### Notable findings
 

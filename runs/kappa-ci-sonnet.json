@@ -1,0 +1,49 @@
+{
+  "runs/kappa-report-phase2-sonnet-r1.json": {
+    "n": 56,
+    "specs": 28,
+    "kappa": 0.548,
+    "ci95": [
+      0.243,
+      0.816
+    ]
+  },
+  "runs/kappa-report-phase2-sonnet-r1-rerun1.json": {
+    "n": 64,
+    "specs": 32,
+    "kappa": 0.434,
+    "ci95": [
+      0.171,
+      0.684
+    ]
+  },
+  "shared_traces": {
+    "runs/kappa-report-phase2-sonnet-r1.json": {
+      "n": 56,
+      "specs": 28,
+      "kappa": 0.548,
+      "ci95": [
+        0.243,
+        0.816
+      ]
+    },
+    "runs/kappa-report-phase2-sonnet-r1-rerun1.json": {
+      "n": 56,
+      "specs": 28,
+      "kappa": 0.466,
+      "ci95": [
+        0.162,
+        0.733
+      ]
+    },
+    "run_to_run": {
+      "n": 56,
+      "specs": 28,
+      "kappa": 0.887,
+      "ci95": [
+        0.673,
+        1.0
+      ]
+    }
+  }
+}

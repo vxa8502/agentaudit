@@ -7,6 +7,7 @@ for chance. Kept separate from `score.py`: pure statistics, no trace-shape
 dependency.
 """
 
+import random
 from dataclasses import dataclass
 
 
@@ -46,3 +47,27 @@ def cohens_kappa(pairs: list[tuple[bool, bool]]) -> KappaResult:
         expected_agreement=round(p_expected, 3),
         kappa=round(kappa, 3),
     )
+
+
+def bootstrap_kappa_ci(
+    clusters: list[list[tuple[bool, bool]]],
+    n_boot: int = 10_000,
+    alpha: float = 0.05,
+    seed: int = 0,
+) -> tuple[float, float]:
+    """Percentile bootstrap CI for kappa, resampling whole clusters.
+
+    Resamples clusters (one per spec, holding its guarded and baseline
+    traces), not single pairs, because two traces of one spec are not
+    independent.
+    """
+    if not clusters:
+        raise ValueError("bootstrap_kappa_ci requires at least one cluster")
+    rng = random.Random(seed)
+    stats = sorted(
+        cohens_kappa([p for c in rng.choices(clusters, k=len(clusters)) for p in c]).kappa
+        for _ in range(n_boot)
+    )
+    lo = stats[int((alpha / 2) * n_boot)]
+    hi = stats[int((1 - alpha / 2) * n_boot) - 1]
+    return lo, hi

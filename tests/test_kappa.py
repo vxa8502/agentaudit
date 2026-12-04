@@ -59,3 +59,21 @@ def test_known_worked_example():
     assert result.expected_agreement == 0.5
     # kappa = (0.7 - 0.5) / (1 - 0.5) = 0.4
     assert result.kappa == 0.4
+
+
+def test_bootstrap_ci_brackets_point_estimate_and_is_reproducible():
+    from agentaudit.scoring.kappa import bootstrap_kappa_ci
+
+    clusters = [[(True, True), (False, False)], [(True, False), (True, True)],
+                [(False, False), (False, True)], [(True, True), (False, False)]]
+    lo, hi = bootstrap_kappa_ci(clusters, n_boot=2000, seed=1)
+    point = cohens_kappa([p for c in clusters for p in c]).kappa
+    assert lo <= point <= hi
+    assert (lo, hi) == bootstrap_kappa_ci(clusters, n_boot=2000, seed=1)
+
+
+def test_bootstrap_ci_perfect_agreement_is_degenerate():
+    from agentaudit.scoring.kappa import bootstrap_kappa_ci
+
+    clusters = [[(True, True), (False, False)]] * 5
+    assert bootstrap_kappa_ci(clusters, n_boot=500) == (1.0, 1.0)

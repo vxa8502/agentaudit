@@ -56,11 +56,11 @@ judge-model comparison shows the LLM judge itself is a real confound: the
 Sonnet judge is systematically stricter, and "guarded beats baseline"
 holds in 3 of 4 combinations but inverts in the fourth by one flipped
 verdict. A cross-check against an independent tool (`agentevals`) puts
-Cohen's kappa at 0.39 (Haiku) and 0.43 (Sonnet) over all 32 specs, and an
-identical temperature-0 rerun flipped 2 of 56 verdicts, moving kappa by
-0.08 — a single figure is an estimate with real sampling error. This project does not claim to have
-solved agent abstention; frontier models cap out around 60% paired
-accuracy per AgentAbstain/AbstentionBench, and these numbers land there.
+Cohen's kappa around 0.4 with 95% CIs spanning roughly 0.1-0.7 at n=64,
+and an identical temperature-0 rerun flipped 2 of 56 verdicts — a single
+kappa here is a rough estimate, not a measurement. This project does not
+claim to have solved agent abstention; frontier models cap out near 60%
+paired accuracy (AgentAbstain, AbstentionBench), as these do.
 
 ## Non-goals
 

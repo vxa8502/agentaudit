@@ -1,0 +1,11 @@
+{
+  "runs/kappa-report-phase2-haiku-r1.json": {
+    "n": 64,
+    "specs": 32,
+    "kappa": 0.39,
+    "ci95": [
+      0.068,
+      0.679
+    ]
+  }
+}
