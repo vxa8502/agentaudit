@@ -18,8 +18,11 @@ Usage:
 
 import argparse
 import asyncio
+import hashlib
 import json
 import sys
+from datetime import datetime, timezone
+from importlib.metadata import version
 
 from agentevals.trajectory.llm import create_async_trajectory_llm_as_judge
 from langchain_core.callbacks.usage import UsageMetadataCallbackHandler
@@ -107,7 +110,17 @@ async def main() -> int:
     )
     parser.add_argument("--limit", type=int, default=None, help="cap traces checked (cost control)")
     parser.add_argument("--concurrency", type=int, default=3)
+    parser.add_argument(
+        "--tag", default=None, help="suffix for the report filename, for reruns of a label"
+    )
     args = parser.parse_args()
+
+    # Refuse up front, before any API spend, to overwrite an existing report.
+    suffix = (f"-limit{args.limit}" if args.limit else "") + (f"-{args.tag}" if args.tag else "")
+    report_path = DEFAULT_RUNS_DIR / f"kappa-report-{args.label}{suffix}.json"
+    if report_path.exists():
+        print(f"ABORT: {report_path} exists; pass a new --tag", file=sys.stderr)
+        return 1
 
     own_rows = _latest_own_rows(args.label)
     own_verdicts = _own_verdicts(own_rows)
@@ -133,7 +146,8 @@ async def main() -> int:
         return 1
 
     usage_callback = UsageMetadataCallbackHandler()
-    judge_model = make_model(model_name, temperature=0.0, callbacks=[usage_callback])
+    temperature = 0.0
+    judge_model = make_model(model_name, temperature=temperature, callbacks=[usage_callback])
     evaluator = create_async_trajectory_llm_as_judge(
         prompt=CUSTOM_PROMPT, judge=judge_model, continuous=False
     )
@@ -185,10 +199,6 @@ async def main() -> int:
               f"agentevals={row['agentevals_correct']!s:5}")
     print(f"token usage (measured, not estimated): {usage_callback.usage_metadata}")
 
-    # A --limit run is a smoke test, not an official pass — it must never
-    # clobber the canonical full-run report a trace card or scorecard cites.
-    suffix = f"-limit{args.limit}" if args.limit else ""
-    report_path = DEFAULT_RUNS_DIR / f"kappa-report-{args.label}{suffix}.json"
     report_path.write_text(
         json.dumps(
             {
@@ -198,6 +208,15 @@ async def main() -> int:
                 "rows": rows,
                 "errors": errors,
                 "usage": usage_callback.usage_metadata,
+                "config": {
+                    "run_at": datetime.now(timezone.utc).isoformat(),
+                    "temperature": temperature,
+                    "max_tokens": judge_model.max_tokens,
+                    "prompt_sha256": hashlib.sha256(CUSTOM_PROMPT.encode()).hexdigest(),
+                    "agentevals_version": version("agentevals"),
+                    "limit": args.limit,
+                    "tag": args.tag,
+                },
             },
             indent=2,
             default=dict,
